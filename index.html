@@ -172,6 +172,9 @@
     box-shadow: 0 1.4vmin 0 rgba(0,0,0,.15); text-shadow: 0 .6vmin 0 rgba(0,0,0,.12);
   }
   .choice.dim { opacity: .35; transform: scale(.9); transition: all .3s; }
+  /* pause after a wrong pick: all letters go grey and small, then pop back */
+  .choice { transition: filter .35s, opacity .35s, transform .35s; }
+  .choices.waiting .choice { filter: grayscale(1); opacity: .45; transform: scale(.88); pointer-events: none; }
   .choice { position: relative; }
   .reveal {
     position: absolute; left: 50%; bottom: 100%; margin-bottom: 2vmin;
@@ -554,7 +557,7 @@ const praiseItem = () => { const i = Math.floor(Math.random() * PRAISE.length); 
 
 // Download all clips of a voice once, so it also works offline (the service worker stores them).
 async function warmVoice(id) {
-  const flag = `abc-voice-cached-${id}-v3`;   // bump when new clips are added
+  const flag = `abc-voice-cached-${id}-v4`;   // bump when new clips are added
   if (localStorage.getItem(flag) || !navigator.serviceWorker || !navigator.serviceWorker.controller) return;
   try {
     const { clips } = await fetch('audio/index.json').then(r => r.json());
@@ -669,7 +672,7 @@ const WORLDS = {
     intro: x => [`intro_${K(x)}`, letterIntro(x)],
     where: x => [`where_${K(x)}`, `Wo ist das ${x.n}?`],
     right: x => [praiseItem(), [`right_${K(x)}`, `Das ist das ${letterIntro(x)}.`]],
-    wrong: x => [`wrong_${K(x)}`, `Das ist das ${x.n}.`],
+    wrong: x => [`nope_${K(x)}`, `Nein, das war das ${x.n}.`],
     traceAsk: x => [`trace_${K(x)}`, `Mal das ${x.n}!`],
     tiles: [
       ['explore', '<span class="abc">ABC</span>', 'Entdecken', '#FF6B6B', 'go_explore', 'Buchstaben entdecken'],
@@ -685,7 +688,7 @@ const WORLDS = {
     intro: numItem,
     where: x => [`where_n_${x.v}`, `Wo ist die ${x.word}?`],
     right: x => [praiseItem(), numItem(x)],
-    wrong: numItem,
+    wrong: x => [`nope_n_${x.v}`, `Nein, das war die ${x.word}.`],
     traceAsk: numItem,
     tiles: [
       ['explore', '<span class="abc">123</span>', 'Entdecken', '#FF6B6B', 'go_n_explore', 'Zahlen entdecken'],
@@ -831,8 +834,9 @@ $('#picL').addEventListener('click', () => {
 })();
 
 /* ================= Find game ================= */
-const find = { target: null, last: null, stars: 0, locked: false, wrong: 0 };
+const find = { target: null, last: null, stars: 0, locked: false, wrong: 0, pause: 0 };
 const GOAL = 5;
+const WRONG_PAUSE = 800;   // ms of extra wait after the voice, following a wrong pick
 function renderStars() {
   $('#stars').innerHTML = Array.from({ length: GOAL }, (_, i) => `<span class="${i < find.stars ? '' : 'off'}">⭐</span>`).join('');
 }
@@ -852,7 +856,7 @@ function newRound() {
   }
   const others = shuffle(cands).slice(0, n - 1);
   const opts = shuffle([t, ...others]);
-  const box = $('#choices'); box.innerHTML = '';
+  const box = $('#choices'); box.innerHTML = ''; box.classList.remove('waiting'); find.pause++;
   opts.forEach(x => {
     const b = document.createElement('button');
     b.className = 'choice'; b.textContent = x.l; b.style.background = colorOf(x);
@@ -888,9 +892,21 @@ function choose(x, btn) {
       play(Wd().right(t), { onitem, onend: () => setTimeout(newRound, 1000) });
     }
   } else {
+    // short break after a wrong pick: the choices go grey until the voice has
+    // finished and a moment has passed, so tapping through them doesn't pay off
     find.wrong++;
+    find.locked = true;
+    const box = $('#choices'), my = ++find.pause;
     restartAnim(btn, 'shake'); boop();
-    play([Wd().wrong(x), Wd().where(t)]);
+    box.classList.add('waiting');
+    let unlocked = false;
+    const unlock = () => {
+      if (unlocked || my !== find.pause || find.target !== t) return;
+      unlocked = true; find.locked = false; box.classList.remove('waiting');
+    };
+    play([Wd().wrong(x), ['think', 'Denk nochmal genau nach!'], Wd().where(t)],
+      { onend: () => setTimeout(unlock, WRONG_PAUSE) });
+    setTimeout(unlock, 11000);  // in case the speech is interrupted (e.g. 🔊 tapped)
     if (find.wrong >= 2) {
       [...document.querySelectorAll('.choice')].find(b => b.textContent === t.l)?.classList.add('hint');
     }

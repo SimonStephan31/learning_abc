@@ -47,7 +47,8 @@ MISC = {
     'go_n_find': 'Finde die Zahl!',
     'go_n_trace': 'Zahlen malen!',
     'go_n_balloons': 'Zahlen-Ballons!',
-    'count_more': 'Wie viele sind es? Tipp sie alle an!',
+    'think': 'Denk nochmal genau nach!',
+    'count_more':'Wie viele sind es? Tipp sie alle an!',
 }
 NUM_MAX = 100
 COUNT_MAX = 20   # the counting game goes up to 20
@@ -101,12 +102,13 @@ def all_clips(names):
         clips[f'intro_{k}'] = f'{s} wie {w}.'
         clips[f'where_{k}'] = f'Wo ist das {s}?'
         clips[f'right_{k}'] = f'Das ist das {s} wie {w}.'
-        clips[f'wrong_{k}'] = f'Das ist das {s}.'
+        clips[f'nope_{k}'] = f'Nein, das war das {s}.'
         clips[f'trace_{k}'] = f'Mal das {s}!'
     for n in range(NUM_MAX + 1):
         w = german_number(n).capitalize()
         clips[f'n_{n}'] = f'{w}.'
         clips[f'where_n_{n}'] = f'Wo ist die {w}?'
+        clips[f'nope_n_{n}'] = f'Nein, das war die {w}.'
     for n in range(1, COUNT_MAX + 1):
         clips[f'are_n_{n}'] = 'Das ist eins!' if n == 1 else f'Das sind {german_number(n)}!'
     for i, p in enumerate(PRAISE):
