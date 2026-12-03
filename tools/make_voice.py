@@ -22,6 +22,14 @@ LETTERS = [
     ('S', 'Sonne'), ('T', 'Tiger'), ('U', 'Uhu'), ('V', 'Vogel'), ('W', 'Wal'), ('X', 'Xylofon'),
     ('Y', 'Yo-Yo'), ('Z', 'Zebra'), ('Ä', 'Äpfel'), ('Ö', 'Ölfass'), ('Ü', 'Überraschung'),
 ]
+# How each letter is spoken. Writing the bare letter lets the voice misread it as an
+# abbreviation (U → "und", S → "Süd", M → "Meter"), so we spell out the letter's name.
+SPOKEN = {
+    'A': 'Ah', 'B': 'Beh', 'C': 'Zeh', 'D': 'Deh', 'E': 'Eh', 'F': 'Eff', 'G': 'Geh', 'H': 'Hah',
+    'I': 'Ih', 'J': 'Jott', 'K': 'Kah', 'L': 'Ell', 'M': 'Emm', 'N': 'Enn', 'O': 'Oh', 'P': 'Peh',
+    'Q': 'Kuh', 'R': 'Err', 'S': 'Ess', 'T': 'Teh', 'U': 'Uh', 'V': 'Fau', 'W': 'Weh', 'X': 'Ix',
+    'Y': 'Ypsilon', 'Z': 'Zett', 'Ä': 'Äh', 'Ö': 'Öh', 'Ü': 'Üh',
+}
 PRAISE = ['Super!', 'Toll gemacht!', 'Prima!', 'Juhu!', 'Klasse!', 'Spitze!', 'Sehr gut!', 'Wow!']
 MISC = {
     'hurra': 'Hurra! Fünf Sterne!',
@@ -31,7 +39,7 @@ MISC = {
     'go_balloons': 'Luftballons!',
     'go_names': 'Unsere Namen!',
     'title': 'Mein ABC!',
-    'test': 'Hallo! A wie Affe.',
+    'test': 'Hallo! Ah wie Affe.',
     # numbers world
     'title_num': 'Meine Zahlen!',
     'go_n_explore': 'Zahlen entdecken!',
@@ -87,14 +95,14 @@ def name_key(name):
 def all_clips(names):
     clips = {}
     for l, w in LETTERS:
-        k = key(l)
-        clips[f'l_{k}'] = f'{l}.'
+        k, s = key(l), SPOKEN[l]
+        clips[f'l_{k}'] = f'{s}.'
         clips[f'w_{k}'] = f'{w}.'
-        clips[f'intro_{k}'] = f'{l} wie {w}.'
-        clips[f'where_{k}'] = f'Wo ist das {l}?'
-        clips[f'right_{k}'] = f'Das ist das {l} wie {w}.'
-        clips[f'wrong_{k}'] = f'Das ist das {l}.'
-        clips[f'trace_{k}'] = f'Mal das {l}!'
+        clips[f'intro_{k}'] = f'{s} wie {w}.'
+        clips[f'where_{k}'] = f'Wo ist das {s}?'
+        clips[f'right_{k}'] = f'Das ist das {s} wie {w}.'
+        clips[f'wrong_{k}'] = f'Das ist das {s}.'
+        clips[f'trace_{k}'] = f'Mal das {s}!'
     for n in range(NUM_MAX + 1):
         w = german_number(n).capitalize()
         clips[f'n_{n}'] = f'{w}.'

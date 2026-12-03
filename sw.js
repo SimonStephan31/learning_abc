@@ -1,6 +1,6 @@
 // Offline support: serve from cache, refresh the cache in the background.
 // Bump the version after changing the app so iPads pick up the new files.
-const CACHE = 'mein-abc-v3';
+const CACHE = 'mein-abc-v4';
 const FILES = ['./', './index.html', './manifest.json', './audio/index.json',
   './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 
