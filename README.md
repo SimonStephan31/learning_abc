@@ -2,7 +2,19 @@
 
 A web app that installs on the iPad home screen like a regular app: it opens full screen and works offline. You don't need the App Store, a Mac or a developer account.
 
-## Modes (picture tiles, so no reading needed)
+## Two worlds
+The home screen offers **Mein ABC** and **Meine Zahlen**. Inside a world, 🏠 goes back to that world's menu.
+
+**Meine Zahlen:**
+| Tile | What it does |
+|---|---|
+| **123 – Entdecken** | All numbers. Each card shows the numeral and the amount (things up to 20, rows of ten dots above that). Tap the things to count along. |
+| **🖐️ Zählen** | A few things appear. Tap each one and the voice counts along: "Eins, zwei, drei … Das sind drei!" |
+| **🔍 Finden / ✏️ Malen / 🎈 Ballons** | Same as in the ABC world, but with numbers. |
+
+The level is a parent setting: **Anfänger** (0–10, counting up to 10) or **Fortgeschritten** (0–100, counting up to 20). At the advanced level, Finden offers numbers that look alike (e.g. 47 and 74).
+
+## Mein ABC – modes (picture tiles, so no reading needed)
 | Tile | What it does |
 |---|---|
 | **ABC – Entdecken** | All letters A–Z + Ä Ö Ü. Tap a letter to hear "Beh wie Banane" and see a picture. Swipe or use the arrows to move between letters. |
@@ -18,7 +30,7 @@ For the iPad to install the app and use it offline, it needs to load from an **h
 
 **Option A – GitHub Pages (permanent, free)**
 1. Create a free account on github.com and a new public repository, e.g. `mein-abc`.
-2. Upload all the files from this folder (`index.html`, `manifest.json`, `sw.js`, `icons/`).
+2. Upload all the files from this folder (`index.html`, `manifest.json`, `sw.js`, `icons/`, `audio/`). `tools/` and `.claude/` aren't needed online.
 3. Repository → Settings → Pages → Source: "Deploy from a branch", branch `main`, folder `/ (root)`.
 4. After about 1 minute it's online at `https://<username>.github.io/mein-abc/`.
 
@@ -30,8 +42,15 @@ Go to https://app.netlify.com/drop and drag this folder onto the page. To keep t
 2. Share button → **"Zum Home-Bildschirm"**.
 3. Start the app once while online. After that it also works offline.
 
+## Voices
+On every start the app asks **"Wer spricht mit dir?"** and shows 5 faces: Tanja, Christoph (German), Ingrid, Jonas (Austrian) and Leni (Swiss). You can switch any time with the face in the top-left of the home screen. All speech is pre-made audio in `audio/<voice>/`, generated with Microsoft's natural neural voices (`tools/make_voice.py`). The first time a voice is picked online, the app downloads all of that voice's clips so it also works offline.
+
+The children's names have no audio by default, so the iPad voice says them. To make clips for them, run this on the PC and upload the `audio/` folder again:
+```
+py tools/make_voice.py --names "Mia, Ben"
+```
+
 ## Tips
-- **Sound:** speech uses the iPad's built-in German voice. If it sounds robotic, download a better voice: Settings → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch (e.g. "Anna (Erweitert)").
-- **Silent mode** can mute the sound effects, so turn the volume up.
+- **Silent switch:** on current iPads the app plays sound even in silent mode. Check the volume if it's quiet.
 - **Keep the kids inside the app:** Settings → Bedienungshilfen → **Geführter Zugriff**. Turn it on, then in the app triple-click the top/home button.
 - **After changing the app:** raise the version in `sw.js` (`mein-abc-v1` → `v2`) and upload again, so the iPad picks up the new version.

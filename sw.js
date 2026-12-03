@@ -1,6 +1,8 @@
 // Offline support: serve from cache, refresh the cache in the background.
-const CACHE = 'mein-abc-v1';
-const FILES = ['./', './index.html', './manifest.json', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
+// Bump the version after changing the app so iPads pick up the new files.
+const CACHE = 'mein-abc-v3';
+const FILES = ['./', './index.html', './manifest.json', './audio/index.json',
+  './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));

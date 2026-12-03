@@ -55,13 +55,17 @@
   .btn-round:active, .tile:active, .ltile:active, .choice:active { transform: translateY(.6vmin); box-shadow: 0 .2vmin 0 rgba(0,0,0,.12); }
 
   /* ---------- Home ---------- */
-  #home h1 {
+  .bigtitle {
     font-size: 14vmin; margin: 5vmin 0 1vmin; text-align: center; font-weight: 900;
     letter-spacing: .5vmin;
   }
-  #home h1 span { display: inline-block; text-shadow: 0 .8vmin 0 rgba(0,0,0,.08); }
-  #home h1 span:nth-child(odd) { animation: bob 2.4s ease-in-out infinite; }
-  #home h1 span:nth-child(even) { animation: bob 2.4s ease-in-out infinite .6s; }
+  #menu .bigtitle { font-size: 11vmin; margin: 0; }
+  .bigtitle span { display: inline-block; text-shadow: 0 .8vmin 0 rgba(0,0,0,.08); }
+  .bigtitle span:nth-child(odd) { animation: bob 2.4s ease-in-out infinite; }
+  .bigtitle span:nth-child(even) { animation: bob 2.4s ease-in-out infinite .6s; }
+  .tile.world { width: 40vmin; height: 40vmin; border-radius: 8vmin; }
+  .tile.world .abc { font-size: 15vmin; }
+  .tile.world small { font-size: 4.6vmin; }
   .tiles {
     flex: 1; display: flex; flex-wrap: wrap; justify-content: center; align-content: center;
     gap: 4vmin; padding: 0 4vmin 8vmin;
@@ -84,6 +88,51 @@
     font-size: 2.4vmin; opacity: 0; transition: opacity .3s; background: #fff; padding: 1vmin 2vmin; border-radius: 2vmin;
   }
   #gearHint.show { opacity: .9; }
+
+  #voiceBtn {
+    position: absolute; left: calc(3vmin + env(safe-area-inset-left)); top: calc(3vmin + env(safe-area-inset-top));
+    font-size: 6.5vmin;
+  }
+
+  /* ---------- Voice picker (start screen) ---------- */
+  #voices h1 { font-size: 8vmin; text-align: center; margin: 6vmin 0 0; font-weight: 900; }
+  .vtiles { flex: 1; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 4vmin; padding: 0 4vmin 8vmin; }
+  .vtile {
+    width: 25vmin; height: 30vmin; border-radius: 6vmin; border: none; color: #fff;
+    box-shadow: 0 1.4vmin 0 rgba(0,0,0,.15);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5vmin;
+    font-size: 14vmin; padding: 0;
+  }
+  .vtile small { font-size: 4.2vmin; font-weight: 900; }
+  .vtile.last { outline: 1.2vmin solid rgba(0,0,0,.18); outline-offset: .8vmin; }
+  .vtile:active { transform: translateY(.6vmin); box-shadow: 0 .2vmin 0 rgba(0,0,0,.12); }
+
+  /* ---------- Number card: amounts ---------- */
+  .qty { display: grid; gap: 1.5vmin; justify-content: center; align-content: center; font-size: 9vmin; line-height: 1; }
+  .qty.small { font-size: 6vmin; gap: 1vmin; }
+  .qty .o { display: block; transition: transform .2s; }
+  .qty .o.on { transform: scale(1.4); }
+  .qty.dots { display: flex; flex-direction: column; gap: 1.2vmin; }
+  .tenrow { display: flex; gap: .8vmin; }
+  .dot { width: 3.4vmin; height: 3.4vmin; border-radius: 50%; }
+  .qty .empty { font-size: 20vmin; opacity: .5; }
+
+  /* ---------- Counting game ---------- */
+  #countField { flex: 1; position: relative; touch-action: none; }
+  .cobj {
+    position: absolute; width: 14vmin; height: 14vmin; font-size: 11vmin; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+    border: none; background: none; padding: 0; transition: transform .25s;
+  }
+  .cobj .badge {
+    position: absolute; top: -1vmin; right: -1vmin; width: 6.5vmin; height: 6.5vmin; border-radius: 50%;
+    background: #3b2f2f; color: #fff; font-size: 3.8vmin; font-weight: 900;
+    display: none; align-items: center; justify-content: center;
+  }
+  .cobj.done { transform: scale(.85); }
+  .cobj.done .em { opacity: .5; }
+  .cobj.done .badge { display: flex; }
+  #countNum { font-size: 10vmin; font-weight: 900; min-width: 15vmin; text-align: center; }
 
   /* ---------- Explore grid ---------- */
   .grid {
@@ -204,18 +253,39 @@
 </head>
 <body>
 
+<!-- ===== Voice picker (shown on every start) ===== -->
+<section id="voices" class="screen active">
+  <h1>Wer spricht mit dir? 👋</h1>
+  <div class="vtiles" id="vtiles"></div>
+</section>
+
 <!-- ===== Home ===== -->
-<section id="home" class="screen active">
-  <h1 id="title"></h1>
+<section id="home" class="screen">
+  <button class="btn-round" id="voiceBtn" aria-label="Stimme wählen"></button>
+  <h1 class="bigtitle" id="title"></h1>
   <div class="tiles">
-    <button class="tile" data-go="explore" data-say="Buchstaben entdecken" style="background:#FF6B6B"><span class="abc">ABC</span><small>Entdecken</small></button>
-    <button class="tile" data-go="find" data-say="Finde den Buchstaben" style="background:#4DABF7">🔍<small>Finden</small></button>
-    <button class="tile" data-go="trace" data-say="Buchstaben malen" style="background:#51CF66">✏️<small>Malen</small></button>
-    <button class="tile" data-go="balloons" data-say="Luftballons" style="background:#B197FC">🎈<small>Ballons</small></button>
-    <button class="tile" data-go="names" data-say="Unsere Namen" id="namesTile" style="background:#FFA94D">👧<small>Namen</small></button>
+    <button class="tile world" data-world="abc" style="background:#FF6B6B"><span class="abc">ABC</span><small>Mein ABC</small></button>
+    <button class="tile world" data-world="num" style="background:#4DABF7"><span class="abc">123</span><small>Meine Zahlen</small></button>
   </div>
   <button class="btn-round" id="gear" aria-label="Einstellungen (gedrückt halten)">⚙️</button>
   <div id="gearHint">Eltern: gedrückt halten</div>
+</section>
+
+<!-- ===== World menu (activities of ABC or Zahlen) ===== -->
+<section id="menu" class="screen">
+  <div class="topbar"><button class="btn-round" id="menuHome">🏠</button></div>
+  <h1 class="bigtitle" id="menuTitle"></h1>
+  <div class="tiles" id="menuTiles"></div>
+</section>
+
+<!-- ===== Counting game ===== -->
+<section id="count" class="screen">
+  <div class="topbar">
+    <button class="btn-round" data-home>🏠</button>
+    <div id="countNum"></div>
+    <button class="btn-round" id="countAsk">🔊</button>
+  </div>
+  <div id="countField"></div>
 </section>
 
 <!-- ===== Explore grid ===== -->
@@ -290,7 +360,7 @@
     <button class="btn-round" id="closeSettings">✖️</button>
   </div>
   <div class="body">
-    <h3>Welche Buchstaben üben?</h3>
+    <h3>Mein ABC: Welche Buchstaben üben?</h3>
     <p class="note">Gilt für Finden, Malen und Ballons. Tipp: Mit wenigen Buchstaben anfangen (z.&nbsp;B. die aus den Namen der Kinder).</p>
     <div class="lgrid" id="lgrid"></div>
     <div class="row">
@@ -304,18 +374,19 @@
     <p class="note">Mit Komma trennen, z.&nbsp;B. „Mia, Ben“. Dann erscheint auf dem Startbildschirm die Kachel „Namen“.</p>
     <input type="text" id="namesInput" placeholder="Mia, Ben" autocomplete="off" autocorrect="off" spellcheck="false">
 
-    <h3>Wie viele Buchstaben zur Auswahl beim Finden?</h3>
+    <h3>Meine Zahlen: Stufe</h3>
+    <p class="note">Anfänger: Zahlen 0–10, Zählen bis 10. Fortgeschritten: Zahlen 0–100, Zählen bis 20.</p>
+    <div class="row" id="numRow"></div>
+
+    <h3>Wie viele zur Auswahl beim Finden?</h3>
     <div class="row" id="choiceRow"></div>
 
     <h3>Kleinbuchstaben anzeigen</h3>
     <div class="row" id="lowerRow"></div>
 
-    <h3>Sprechtempo</h3>
-    <div class="row">
-      <input type="range" id="rate" min="0.5" max="1.1" step="0.05">
-      <button class="pill" id="testVoice">🔊 Test</button>
-    </div>
-    <p class="note" id="voiceInfo"></p>
+    <h3>Stimme</h3>
+    <p class="note">Die Stimme wird bei jedem Start gewählt (oder über das Gesicht oben links auf dem Startbildschirm). Namen der Kinder werden mit der iPad-Stimme gesprochen, außer es wurden eigene Aufnahmen dafür erzeugt.</p>
+    <div class="row"><button class="pill" id="testVoice">🔊 Test</button></div>
 
     <h3>Tipp</h3>
     <p class="note">Damit die Kinder die App nicht verlassen: iPad-Einstellungen → Bedienungshilfen → <b>Geführter Zugriff</b> einschalten, dann in der App dreimal die Seitentaste/Home-Taste drücken.</p>
@@ -354,9 +425,19 @@ const COLORS = ['#FF6B6B','#FFA94D','#F0B400','#51CF66','#20C997','#4DABF7','#74
 const colorOf = x => COLORS[x.i % COLORS.length];
 const PRAISE = ['Super!','Toll gemacht!','Prima!','Juhu!','Klasse!','Spitze!','Sehr gut!','Wow!'];
 
+// Numbers 0–100
+const UNITS = ['null','eins','zwei','drei','vier','fünf','sechs','sieben','acht','neun','zehn',
+  'elf','zwölf','dreizehn','vierzehn','fünfzehn','sechzehn','siebzehn','achtzehn','neunzehn'];
+const TENS = ['','','zwanzig','dreißig','vierzig','fünfzig','sechzig','siebzig','achtzig','neunzig'];
+const numWord = n => n < 20 ? UNITS[n] : n === 100 ? 'hundert'
+  : (n % 10 ? (n % 10 === 1 ? 'ein' : UNITS[n % 10]) + 'und' : '') + TENS[Math.floor(n / 10)];
+const NUMBERS = Array.from({ length: 101 }, (_, v) => ({ l: String(v), v, i: v, word: numWord(v) }));
+const OBJECTS = ['🍎','⭐','🐞','🍓','🎈','🐟','🌸','🚗','🍪','🐥','🦋','🍌'];
+const objFor = v => OBJECTS[v % OBJECTS.length];
+
 /* ================= Settings ================= */
 const STORE = 'abc-settings-v1';
-const DEFAULTS = { letters: AZ.map(x => x.l), choices: 3, rate: 0.85, lower: true, names: [] };
+const DEFAULTS = { letters: AZ.map(x => x.l), choices: 3, rate: 0.85, lower: true, names: [], voice: 'tanja', numMax: 10 };
 let settings = (() => {
   try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem(STORE) || '{}')); }
   catch (e) { return Object.assign({}, DEFAULTS); }
@@ -401,6 +482,95 @@ function say(text, { queue = false, onend = null } = {}) {
 }
 const letterIntro = x => `${x.n} wie ${x.w}`;
 const nameOfChar = c => (BY_L[c.toUpperCase()] || { n: c }).n;
+
+/* ================= Recorded voices (audio/<voice>/<clip>.mp3) ================= */
+const VOICES = [
+  { id: 'tanja',     name: 'Tanja',     e: '👩',   c: '#F783AC' },
+  { id: 'christoph', name: 'Christoph', e: '👨',   c: '#4DABF7' },
+  { id: 'ingrid',    name: 'Ingrid',    e: '👩‍🦰', c: '#FFA94D' },
+  { id: 'jonas',     name: 'Jonas',     e: '🧔',   c: '#51CF66' },
+  { id: 'leni',      name: 'Leni',      e: '👱‍♀️', c: '#B197FC' },
+];
+const voiceOf = id => VOICES.find(v => v.id === id) || VOICES[0];
+const K = x => ({ 'Ä': 'AE', 'Ö': 'OE', 'Ü': 'UE' })[x.l] || x.l;   // clip key of a letter
+const nameKey = n => 'name_' + n.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]/g, '');
+
+// Small cache of decoded clips (decoded audio is large, so keep only the recent ones)
+const clipCache = new Map();
+function decode(ab) {
+  return new Promise((res, rej) => audio().decodeAudioData(ab, res, rej));
+}
+function loadClip(id) {
+  const url = `audio/${settings.voice}/${id}.mp3`;
+  if (clipCache.has(url)) { const p = clipCache.get(url); clipCache.delete(url); clipCache.set(url, p); return p; }
+  const p = fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then(decode).catch(() => null);
+  clipCache.set(url, p);
+  while (clipCache.size > 40) clipCache.delete(clipCache.keys().next().value);
+  return p;
+}
+let playToken = 0, curSrc = null;
+function stopSpeech() {
+  playToken++;
+  if (curSrc) { try { curSrc.stop(); } catch (e) {} curSrc = null; }
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+}
+// items: array of [clipId, fallbackText]. Plays them one after another.
+// onitem(i) is called right before item i starts (used to highlight things in sync).
+async function play(items, { onend = null, onitem = null } = {}) {
+  stopSpeech();
+  const my = playToken, a = audio();
+  const loads = items.map(([id]) => loadClip(id));
+  for (let i = 0; i < items.length; i++) {
+    const buf = await loads[i];
+    if (my !== playToken) return;
+    onitem && onitem(i);
+    if (buf && a) {
+      await new Promise(res => {
+        const s = a.createBufferSource(); s.buffer = buf; s.connect(a.destination);
+        s.onended = res; curSrc = s; s.start();
+        setTimeout(res, buf.duration * 1000 + 600);   // safety net if onended never fires
+      });
+    } else {
+      await new Promise(res => say(items[i][1], { queue: true, onend: res }));
+    }
+    if (my !== playToken) return;
+  }
+  curSrc = null;
+  onend && onend();
+}
+const praiseItem = () => { const i = Math.floor(Math.random() * PRAISE.length); return [`p_${i}`, PRAISE[i]]; };
+
+// Download all clips of a voice once, so it also works offline (the service worker stores them).
+async function warmVoice(id) {
+  const flag = `abc-voice-cached-${id}-v2`;   // bump when new clips are added
+  if (localStorage.getItem(flag) || !navigator.serviceWorker || !navigator.serviceWorker.controller) return;
+  try {
+    const { clips } = await fetch('audio/index.json').then(r => r.json());
+    const queue = clips.map(c => `audio/${id}/${c}.mp3`);
+    const worker = async () => { while (queue.length) { await fetch(queue.shift()).catch(() => {}); } };
+    await Promise.all(Array.from({ length: 4 }, worker));
+    localStorage.setItem(flag, '1');
+  } catch (e) { /* try again next time */ }
+}
+
+function renderVoices() {
+  const box = $('#vtiles'); box.innerHTML = '';
+  VOICES.forEach(v => {
+    const b = document.createElement('button');
+    b.className = 'vtile' + (v.id === settings.voice ? ' last' : '');
+    b.style.background = v.c;
+    b.innerHTML = `${v.e}<small>${v.name}</small>`;
+    b.addEventListener('click', () => {
+      settings.voice = v.id; save();
+      restartAnim(b, 'bounce');
+      play([['hello', `Hallo, ich bin ${v.name}!`]]);
+      warmVoice(v.id);
+      setTimeout(() => show('home'), 400);
+    });
+    box.appendChild(b);
+  });
+}
 
 /* ================= Sound effects (no files needed) ================= */
 let ac = null;
@@ -448,28 +618,93 @@ function show(id) {
   if (current === 'balloons' && id !== 'balloons') stopBalloons();
   current = id;
   if (id === 'home') renderHome();
+  if (id === 'menu') renderMenu();
+  if (id === 'voices') renderVoices();
   if (id === 'explore') renderGrid();
   if (id === 'find') startFind();
+  if (id === 'count') startCount();
   if (id === 'trace') startTrace();
   if (id === 'balloons') startBalloons();
   if (id === 'names') renderNames();
   if (id === 'settings') renderSettings();
 }
-document.querySelectorAll('[data-home]').forEach(b => b.addEventListener('click', () => { click(); if ('speechSynthesis' in window) speechSynthesis.cancel(); show('home'); }));
-document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
-  click(); say(b.dataset.say); show(b.dataset.go);
+// 🏠 inside an activity goes back to that world's menu
+document.querySelectorAll('[data-home]').forEach(b => b.addEventListener('click', () => { click(); stopSpeech(); show('menu'); }));
+$('#menuHome').addEventListener('click', () => { click(); stopSpeech(); show('home'); });
+
+/* ================= Worlds: ABC and Zahlen ================= */
+let world = 'abc';
+const numPool = () => NUMBERS.slice(0, settings.numMax + 1);
+const numItem = x => [`n_${x.v}`, x.word];
+const WORLDS = {
+  abc: {
+    title: 'Mein ABC', titleClip: 'title', icon: 'ABC',
+    all: () => LETTERS, pool: () => activeLetters(),
+    intro: x => [`intro_${K(x)}`, letterIntro(x)],
+    where: x => [`where_${K(x)}`, `Wo ist das ${x.n}?`],
+    right: x => [praiseItem(), [`right_${K(x)}`, `Das ist das ${letterIntro(x)}.`]],
+    wrong: x => [`wrong_${K(x)}`, `Das ist das ${x.n}.`],
+    traceAsk: x => [`trace_${K(x)}`, `Mal das ${x.n}!`],
+    tiles: [
+      ['explore', '<span class="abc">ABC</span>', 'Entdecken', '#FF6B6B', 'go_explore', 'Buchstaben entdecken'],
+      ['find', '🔍', 'Finden', '#4DABF7', 'go_find', 'Finde den Buchstaben'],
+      ['trace', '✏️', 'Malen', '#51CF66', 'go_trace', 'Buchstaben malen'],
+      ['balloons', '🎈', 'Ballons', '#B197FC', 'go_balloons', 'Luftballons'],
+      ['names', '👧', 'Namen', '#FFA94D', 'go_names', 'Unsere Namen'],
+    ],
+  },
+  num: {
+    title: 'Meine Zahlen', titleClip: 'title_num', icon: '123',
+    all: numPool, pool: numPool,
+    intro: numItem,
+    where: x => [`where_n_${x.v}`, `Wo ist die ${x.word}?`],
+    right: x => [praiseItem(), numItem(x)],
+    wrong: numItem,
+    traceAsk: numItem,
+    tiles: [
+      ['explore', '<span class="abc">123</span>', 'Entdecken', '#FF6B6B', 'go_n_explore', 'Zahlen entdecken'],
+      ['count', '🖐️', 'Zählen', '#FFA94D', 'go_n_count', 'Zähl mit mir'],
+      ['find', '🔍', 'Finden', '#4DABF7', 'go_n_find', 'Finde die Zahl'],
+      ['trace', '✏️', 'Malen', '#51CF66', 'go_n_trace', 'Zahlen malen'],
+      ['balloons', '🎈', 'Ballons', '#B197FC', 'go_n_balloons', 'Zahlen-Ballons'],
+    ],
+  },
+};
+const Wd = () => WORLDS[world];
+// Shrink the font for 2- and 3-digit numbers
+const fitLabel = (el, label, base) => { el.style.fontSize = label.length >= 3 ? `${base * .48}vmin` : label.length === 2 ? `${base * .68}vmin` : ''; };
+const colorTitle = text => [...text].map((c, i) =>
+  c === ' ' ? '&nbsp;' : `<span style="color:${COLORS[(i * 3) % COLORS.length]}">${c}</span>`).join('');
+
+document.querySelectorAll('[data-world]').forEach(b => b.addEventListener('click', () => {
+  click(); world = b.dataset.world;
+  play([[Wd().titleClip, Wd().title]]);
+  show('menu');
 }));
+function renderMenu() {
+  const W = Wd();
+  $('#menuTitle').innerHTML = colorTitle(W.title);
+  const box = $('#menuTiles'); box.innerHTML = '';
+  W.tiles.forEach(([go, icon, label, col, clip, text]) => {
+    if (go === 'names' && !settings.names.length) return;
+    const b = document.createElement('button');
+    b.className = 'tile'; b.style.background = col;
+    b.innerHTML = `${icon}<small>${label}</small>`;
+    b.addEventListener('click', () => { click(); play([[clip, text]]); show(go); });
+    box.appendChild(b);
+  });
+}
 document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('contextmenu', e => e.preventDefault());
-document.addEventListener('visibilitychange', () => { if (document.hidden && 'speechSynthesis' in window) speechSynthesis.cancel(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopSpeech(); });
+$('#voiceBtn').addEventListener('click', () => { click(); stopSpeech(); show('voices'); });
 
 /* ================= Home ================= */
 function renderHome() {
-  $('#title').innerHTML = [...'Mein ABC'].map((c, i) =>
-    c === ' ' ? '&nbsp;' : `<span style="color:${COLORS[(i * 3) % COLORS.length]}">${c}</span>`).join('');
-  $('#namesTile').style.display = settings.names.length ? '' : 'none';
+  $('#title').innerHTML = colorTitle('ABC 123');
+  const v = voiceOf(settings.voice);
+  $('#voiceBtn').textContent = v.e; $('#voiceBtn').style.background = v.c;
 }
-$('#title').addEventListener('click', () => say('Mein A B C'));
 
 // Parent gate: hold the gear for 1.5 seconds
 (() => {
@@ -487,32 +722,77 @@ $('#title').addEventListener('click', () => say('Mein A B C'));
 /* ================= Explore ================= */
 let cardIdx = 0;
 function renderGrid() {
-  const g = $('#grid');
-  if (g.children.length) return;
-  LETTERS.forEach(x => {
+  const g = $('#grid'), key = world + settings.numMax;
+  if (g.dataset.key === key) return;
+  g.dataset.key = key; g.innerHTML = '';
+  Wd().all().forEach((x, idx) => {
     const b = document.createElement('button');
     b.className = 'ltile'; b.textContent = x.l; b.style.background = colorOf(x);
-    b.addEventListener('click', () => { click(); openCard(x.i); });
+    fitLabel(b, x.l, 9);
+    b.addEventListener('click', () => { click(); openCard(idx); });
     g.appendChild(b);
   });
 }
+const cardItem = () => Wd().all()[cardIdx];
+// Picture of an amount: things for up to 20, rows of ten dots above that
+function qtyHTML(v) {
+  if (v === 0) return '<div class="qty"><span class="empty">🫙</span></div>';
+  if (v <= 20) {
+    const cols = v <= 5 ? v : v <= 10 ? 5 : 10, e = objFor(v);
+    return `<div class="qty${v > 10 ? ' small' : ''}" style="grid-template-columns:repeat(${cols},auto)">`
+      + Array.from({ length: v }, () => `<span class="o">${e}</span>`).join('') + '</div>';
+  }
+  const rows = [];
+  for (let left = v; left > 0; left -= 10) {
+    const n = Math.min(10, left), col = COLORS[rows.length % COLORS.length];
+    rows.push(`<div class="tenrow">${Array.from({ length: n }, () => `<span class="dot" style="background:${col}"></span>`).join('')}</div>`);
+  }
+  return `<div class="qty dots">${rows.join('')}</div>`;
+}
+function countAlong(v) {
+  if (v < 1 || v > 20) { play([numItem(NUMBERS[v])]); return; }
+  const objs = [...document.querySelectorAll('#picL .o')];
+  const items = Array.from({ length: v }, (_, i) => numItem(NUMBERS[i + 1]));
+  items.push([`are_n_${v}`, v === 1 ? 'Das ist eins!' : `Das sind ${numWord(v)}!`]);
+  play(items, {
+    onitem: i => { objs.forEach(o => o.classList.remove('on')); if (objs[i]) objs[i].classList.add('on'); },
+    onend: () => objs.forEach(o => o.classList.remove('on')),
+  });
+}
 function openCard(i) {
-  cardIdx = (i + LETTERS.length) % LETTERS.length;
-  const x = LETTERS[cardIdx], col = colorOf(x);
+  const all = Wd().all();
+  cardIdx = (i + all.length) % all.length;
+  const x = all[cardIdx], col = colorOf(x);
   if (current !== 'letter') show('letter');
-  $('#bigL').innerHTML = x.l + (settings.lower ? `<span class="lower">${x.l.toLowerCase()}</span>` : '');
+  $('#toGrid').innerHTML = `<b style="font-size:4vmin">${Wd().icon}</b>`;
   $('#bigL').style.color = col;
-  $('#picL').innerHTML = picHTML(x);
-  $('#wordL').innerHTML = `<span style="color:${col}">${x.w[0]}</span>${x.w.slice(1)}`;
+  if (world === 'abc') {
+    $('#bigL').innerHTML = x.l + (settings.lower ? `<span class="lower">${x.l.toLowerCase()}</span>` : '');
+    $('#bigL').style.fontSize = '';
+    $('#picL').innerHTML = picHTML(x);
+    $('#wordL').innerHTML = `<span style="color:${col}">${x.w[0]}</span>${x.w.slice(1)}`;
+  } else {
+    $('#bigL').textContent = x.l;
+    fitLabel($('#bigL'), x.l, 42);
+    $('#picL').innerHTML = qtyHTML(x.v);
+    $('#wordL').textContent = x.word;
+  }
   restartAnim($('#card'), 'bounce');
-  say(letterIntro(x));
+  play([Wd().intro(x)]);
 }
 $('#toGrid').addEventListener('click', () => { click(); show('explore'); });
 $('#prevL').addEventListener('click', () => openCard(cardIdx - 1));
 $('#nextL').addEventListener('click', () => openCard(cardIdx + 1));
-$('#sayL').addEventListener('click', () => say(letterIntro(LETTERS[cardIdx])));
-$('#bigL').addEventListener('click', () => { restartAnim($('#bigL'), 'bounce'); say(LETTERS[cardIdx].n); });
-$('#picL').addEventListener('click', () => { restartAnim($('#picL'), 'bounce'); say(LETTERS[cardIdx].w); });
+$('#sayL').addEventListener('click', () => play([Wd().intro(cardItem())]));
+$('#bigL').addEventListener('click', () => {
+  const x = cardItem(); restartAnim($('#bigL'), 'bounce');
+  play([world === 'abc' ? [`l_${K(x)}`, x.n] : numItem(x)]);
+});
+$('#picL').addEventListener('click', () => {
+  const x = cardItem();
+  if (world === 'abc') { restartAnim($('#picL'), 'bounce'); play([[`w_${K(x)}`, x.w]]); }
+  else countAlong(x.v);
+});
 // swipe left/right on the card
 (() => {
   let x0 = null;
@@ -533,22 +813,30 @@ function renderStars() {
 function startFind() { find.stars = 0; renderStars(); setTimeout(newRound, 900); }
 function newRound() {
   if (current !== 'find') return;
-  const pool = activeLetters();
+  const pool = Wd().pool();
   let t; do { t = pick(pool); } while (pool.length > 1 && t === find.last);
   find.last = find.target = t; find.wrong = 0; find.locked = false;
   const n = settings.choices;
-  const others = shuffle((pool.length >= n ? pool : AZ).filter(x => x !== t)).slice(0, n - 1);
+  let cands = (pool.length >= n ? pool : Wd().all()).filter(x => x !== t);
+  // with big numbers, offer numbers that look alike (close by, or digits swapped like 47/74)
+  if (world === 'num' && settings.numMax > 10) {
+    const swapped = Number([...t.l].reverse().join(''));
+    const near = cands.filter(x => Math.abs(x.v - t.v) <= 12 || x.v === swapped);
+    if (near.length >= n - 1) cands = near;
+  }
+  const others = shuffle(cands).slice(0, n - 1);
   const opts = shuffle([t, ...others]);
   const box = $('#choices'); box.innerHTML = '';
   opts.forEach(x => {
     const b = document.createElement('button');
     b.className = 'choice'; b.textContent = x.l; b.style.background = colorOf(x);
+    fitLabel(b, x.l, 21);
     b.addEventListener('click', () => choose(x, b));
     box.appendChild(b);
   });
   askFind();
 }
-const askFind = () => find.target && say(`Wo ist das ${find.target.n}?`);
+const askFind = () => find.target && play([Wd().where(find.target)]);
 $('#askAgain').addEventListener('click', askFind);
 function choose(x, btn) {
   if (find.locked) return;
@@ -561,16 +849,16 @@ function choose(x, btn) {
     find.stars++; renderStars();
     if (find.stars >= GOAL) {
       setTimeout(() => { fanfare(); confetti(80); }, 700);
-      say(`${pick(PRAISE)} Das ist das ${letterIntro(t)}. Hurra, fünf Sterne!`, {
+      play([...Wd().right(t), ['hurra', 'Hurra! Fünf Sterne!']], {
         onend: () => setTimeout(() => { find.stars = 0; renderStars(); newRound(); }, 800)
       });
     } else {
-      say(`${pick(PRAISE)} Das ist das ${letterIntro(t)}.`, { onend: () => setTimeout(newRound, 500) });
+      play(Wd().right(t), { onend: () => setTimeout(newRound, 500) });
     }
   } else {
     find.wrong++;
     restartAnim(btn, 'shake'); boop();
-    say(`Das ist das ${x.n}. Wo ist das ${t.n}?`);
+    play([Wd().wrong(x), Wd().where(t)]);
     if (find.wrong >= 2) {
       [...document.querySelectorAll('.choice')].find(b => b.textContent === t.l)?.classList.add('hint');
     }
@@ -583,7 +871,8 @@ const guideC = $('#guide'), inkC = $('#ink');
 const gctx = guideC.getContext('2d'), ictx = inkC.getContext('2d');
 const MASK_SCALE = 8;
 function startTrace() {
-  trace.letters = activeLetters();
+  if (trace.world !== world) { trace.world = world; trace.idx = 0; }
+  trace.letters = Wd().pool();
   trace.idx = Math.min(trace.idx, trace.letters.length - 1);
   requestAnimationFrame(() => setupTrace(true));
 }
@@ -596,7 +885,7 @@ function setupTrace(speak) {
   trace.done = false;
   $('#traceNext').classList.remove('glow');
   drawGuide();
-  if (speak) say(`Mal das ${trace.letters[trace.idx].n}!`);
+  if (speak) play([Wd().traceAsk(trace.letters[trace.idx])]);
 }
 function drawGuide() {
   const x = trace.letters[trace.idx], { w, h } = trace;
@@ -652,7 +941,7 @@ const endStroke = e => {
   if (!trace.done && coverage() > 0.5) {
     trace.done = true;
     chime(); confetti(40);
-    say(`${pick(PRAISE)} Das ist das ${letterIntro(trace.letters[trace.idx])}.`);
+    play(Wd().right(trace.letters[trace.idx]));
     $('#traceNext').classList.add('glow');
   }
 };
@@ -660,7 +949,7 @@ const endStroke = e => {
 $('#traceClear').addEventListener('click', () => { click(); ictx.clearRect(0, 0, trace.w, trace.h); trace.done = false; $('#traceNext').classList.remove('glow'); });
 $('#tracePrev').addEventListener('click', () => { trace.idx = (trace.idx - 1 + trace.letters.length) % trace.letters.length; setupTrace(true); });
 $('#traceNext').addEventListener('click', () => { trace.idx = (trace.idx + 1) % trace.letters.length; setupTrace(true); });
-$('#traceSay').addEventListener('click', () => say(letterIntro(trace.letters[trace.idx])));
+$('#traceSay').addEventListener('click', () => play([Wd().intro(trace.letters[trace.idx])]));
 window.addEventListener('resize', () => { if (current === 'trace') setupTrace(false); });
 
 /* ================= Balloons ================= */
@@ -674,26 +963,77 @@ function stopBalloons() { clearInterval(balloonTimer); balloonTimer = null; $('#
 function spawnBalloon() {
   const field = $('#balloonField');
   if (field.children.length >= 9) return;
-  const x = pick(activeLetters());
+  const x = pick(Wd().pool());
   const wrap = document.createElement('div'); wrap.className = 'bwrap';
   wrap.style.left = (3 + Math.random() * 80) + '%';
   wrap.style.animationDuration = (7 + Math.random() * 4) + 's';
   const b = document.createElement('div'); b.className = 'balloon'; b.textContent = x.l;
   b.style.background = pick(COLORS);
+  fitLabel(b, x.l, 11);
   wrap.appendChild(b);
   wrap.addEventListener('animationend', e => { if (e.target === wrap) wrap.remove(); });
   b.addEventListener('pointerdown', e => {
     e.preventDefault();
     if (b.classList.contains('popped')) return;
     wrap.style.animationPlayState = 'paused';
-    b.innerHTML = picHTML(x);
-    if (x.p.startsWith('<svg')) b.querySelector('svg').style.cssText = 'width:16vmin;height:16vmin';
+    if (world === 'abc') {
+      b.innerHTML = picHTML(x);
+      if (x.p.startsWith('<svg')) b.querySelector('svg').style.cssText = 'width:16vmin;height:16vmin';
+    } else {
+      b.textContent = x.v <= 3 ? objFor(x.v).repeat(Math.max(1, x.v)) : '✨';
+    }
+    b.style.fontSize = '';
     b.classList.add('popped'); pop();
-    say(letterIntro(x));
+    play([Wd().intro(x)]);
     setTimeout(() => wrap.remove(), 1000);
   });
   field.appendChild(wrap);
 }
+
+/* ================= Counting game (Zählen) ================= */
+const cnt = { n: 0, done: 0, last: 0, first: true };
+const COUNT_PROMPT = ['count_more', 'Wie viele sind es? Tipp sie alle an!'];
+function startCount() { cnt.first = true; $('#countField').innerHTML = ''; setTimeout(newCount, 500); }
+function newCount() {
+  if (current !== 'count') return;
+  const max = settings.numMax > 10 ? 20 : 10;
+  let n; do { n = 1 + Math.floor(Math.random() * max); } while (n === cnt.last && max > 1);
+  cnt.n = cnt.last = n; cnt.done = 0;
+  $('#countNum').textContent = '';
+  const field = $('#countField'), r = field.getBoundingClientRect();
+  field.innerHTML = '';
+  // spread the things over a grid of cells, with a little wobble so it looks natural
+  const cols = r.width > r.height ? 6 : 4, rows = Math.ceil(24 / cols);
+  const cw = r.width / cols, ch = r.height / rows;
+  const size = Math.min(cw * .95, ch * .95, Math.min(innerWidth, innerHeight) * .18);
+  const cells = shuffle(Array.from({ length: cols * rows }, (_, i) => i)).slice(0, n);
+  const e = pick(OBJECTS);
+  cells.forEach(c => {
+    const b = document.createElement('button'); b.className = 'cobj';
+    b.style.width = b.style.height = size + 'px'; b.style.fontSize = (size * .78) + 'px';
+    const jx = (Math.random() - .5) * (cw - size) * .6, jy = (Math.random() - .5) * (ch - size) * .6;
+    b.style.left = ((c % cols) * cw + (cw - size) / 2 + jx) + 'px';
+    b.style.top = (Math.floor(c / cols) * ch + (ch - size) / 2 + jy) + 'px';
+    b.innerHTML = `<span class="em">${e}</span><span class="badge"></span>`;
+    b.addEventListener('pointerdown', ev => { ev.preventDefault(); tapCount(b); });
+    field.appendChild(b);
+  });
+  if (cnt.first) { cnt.first = false; play([COUNT_PROMPT]); }
+}
+function tapCount(b) {
+  if (b.classList.contains('done') || cnt.done >= cnt.n) return;
+  cnt.done++;
+  b.classList.add('done'); b.querySelector('.badge').textContent = cnt.done;
+  $('#countNum').textContent = cnt.done; restartAnim($('#countNum'), 'bounce');
+  tone(500 + cnt.done * 40, .12, 'triangle', 0, .12);
+  const num = numItem(NUMBERS[cnt.done]);
+  if (cnt.done < cnt.n) { play([num]); return; }
+  // all counted
+  setTimeout(() => { chime(); confetti(35); }, 300);
+  play([num, praiseItem(), [`are_n_${cnt.n}`, cnt.n === 1 ? 'Das ist eins!' : `Das sind ${numWord(cnt.n)}!`]],
+    { onend: () => setTimeout(newCount, 900) });
+}
+$('#countAsk').addEventListener('click', () => play([COUNT_PROMPT]));
 
 /* ================= Names ================= */
 function renderNames() {
@@ -705,13 +1045,17 @@ function renderNames() {
       const L = BY_L[c.toUpperCase()];
       const b = document.createElement('button'); b.className = 'ltile'; b.textContent = c;
       b.style.background = L ? colorOf(L) : '#adb5bd';
-      b.addEventListener('click', () => { restartAnim(b, 'bounce'); say(L ? letterIntro(L) : c); });
+      b.addEventListener('click', () => { restartAnim(b, 'bounce'); L ? play([[`intro_${K(L)}`, letterIntro(L)]]) : say(c); });
       row.appendChild(b);
     });
     const s = document.createElement('button'); s.className = 'btn-round big'; s.textContent = '🔊';
     s.addEventListener('click', () => {
       const tiles = [...row.querySelectorAll('.ltile')];
-      say([...name].filter(c => c !== ' ').map(nameOfChar).join(', ') + '. ' + name + '!');
+      const spell = [...name].filter(c => c !== ' ').map(c => {
+        const L = BY_L[c.toUpperCase()];
+        return L ? [`l_${K(L)}`, L.n] : ['-', c];
+      });
+      play([...spell, [nameKey(name), name + '!']]);
       tiles.forEach((t, i) => setTimeout(() => restartAnim(t, 'bounce'), i * 600));
       setTimeout(() => confetti(20), tiles.length * 600);
     });
@@ -741,11 +1085,10 @@ function renderSettings() {
       row.appendChild(b);
     });
   };
+  pills('#numRow', [[10, 'Anfänger (0–10)'], [100, 'Fortgeschritten (0–100)']], 'numMax');
   pills('#choiceRow', [[2, '2'], [3, '3'], [4, '4']], 'choices');
   pills('#lowerRow', [[true, 'Ja (A a)'], [false, 'Nein (nur A)']], 'lower');
   $('#namesInput').value = settings.names.join(', ');
-  $('#rate').value = settings.rate;
-  $('#voiceInfo').textContent = voice ? `Stimme: ${voice.name}` : 'Keine deutsche Stimme gefunden – bitte in den iPad-Einstellungen unter Bedienungshilfen → Gesprochene Inhalte → Stimmen eine deutsche Stimme laden.';
 }
 const setLetters = ls => { settings.letters = ls; save(); renderSettings(); };
 $('#selAll').addEventListener('click', () => setLetters(AZ.map(x => x.l)));
@@ -758,11 +1101,13 @@ $('#selNames').addEventListener('click', () => {
 $('#namesInput').addEventListener('input', e => {
   settings.names = e.target.value.split(',').map(s => s.trim()).filter(Boolean); save();
 });
-$('#rate').addEventListener('input', e => { settings.rate = parseFloat(e.target.value); save(); });
-$('#testVoice').addEventListener('click', () => say('Hallo! Ah wie Affe.'));
+$('#testVoice').addEventListener('click', () => play([['test', 'Hallo! Ah wie Affe.']]));
 $('#closeSettings').addEventListener('click', () => { $('#namesInput').blur(); show('home'); });
 
 /* ================= Start ================= */
+// Let sound play even when the iPad's silent switch is on (Safari 16.4+)
+try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+renderVoices();
 renderHome();
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});
